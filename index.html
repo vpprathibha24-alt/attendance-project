@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Attendance</title>
+<style>
+body { font-family: Arial; background: #f0f2f5; text-align: center; }
+.box { background: white; width: 90%; max-width: 600px; margin: 20px auto; padding: 20px; border-radius: 12px; }
+input, button { padding: 10px; margin: 5px; border-radius: 8px; border: 1px solid #ccc; }
+button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+button.absent { background: #f44336; }
+table { width: 100%; margin-top: 15px; border-collapse: collapse; }
+td, th { border: 1px solid #ddd; padding: 8px; }
+.present { color: green; font-weight: bold; }
+.absent-text { color: red; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>📚 Student Attendance Management</h2>
+<input type="text" id="name" placeholder="Student Name">
+<input type="text" id="roll" placeholder="Roll No">
+<button onclick="addStudent()">Add Student</button>
+
+<table>
+<tr><th>Name</th><th>Roll No</th><th>Status</th><th>Action</th></tr>
+<tbody id="list"></tbody>
+</table>
+
+<h3 id="report"></h3>
+<button onclick="showReport()">Show Report</button>
+</div>
+
+<script>
+let students = [];
+
+function addStudent() {
+    let name = document.getElementById("name").value;
+    let roll = document.getElementById("roll").value;
+    if(name == "" || roll == "") { alert("Name & Roll No kudunga!"); return; }
+    students.push({ name: name, roll: roll, present: 0, total: 0, status: "Not Marked" });
+    document.getElementById("name").value = "";
+    document.getElementById("roll").value = "";
+    display();
+}
+
+function mark(i, isPresent) {
+    students[i].total++;
+    if(isPresent) students[i].present++;
+    students[i].status = isPresent ? "Present" : "Absent";
+    display();
+}
+
+function display() {
+    let html = "";
+    students.forEach((s, i) => {
+        let per = s.total == 0 ? 0 : Math.round((s.present / s.total) * 100);
+        html += `<tr>
+        <td>${s.name}</td><td>${s.roll}</td>
+        <td class="${s.status == 'Present' ? 'present' : 'absent-text'}">${s.status}</td>
+        <td>
+        <button onclick="mark(${i}, true)">Present</button>
+        <button class="absent" onclick="mark(${i}, false)">Absent</button>
+        <br>Percentage: ${per}%
+        </td></tr>`;
+    });
+    document.getElementById("list").innerHTML = html;
+}
+
+function showReport() {
+    let total = students.length;
+    let presentCount = students.filter(s => s.status == "Present").length;
+    document.getElementById("report").innerText = 
+    `Total Students: ${total} | Present Today: ${presentCount} | Absent: ${total - presentCount}`;
+}
+</script>
+</body>
+</html>
