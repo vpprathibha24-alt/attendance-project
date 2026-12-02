@@ -1,78 +1,59 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Student Attendance</title>
 <style>
-body { font-family: Arial; background: #f0f2f5; text-align: center; }
-.box { background: white; width: 90%; max-width: 600px; margin: 20px auto; padding: 20px; border-radius: 12px; }
-input, button { padding: 10px; margin: 5px; border-radius: 8px; border: 1px solid #ccc; }
-button { background: #4CAF50; color: white; border: none; cursor: pointer; }
-button.absent { background: #f44336; }
-table { width: 100%; margin-top: 15px; border-collapse: collapse; }
-td, th { border: 1px solid #ddd; padding: 8px; }
-.present { color: green; font-weight: bold; }
-.absent-text { color: red; font-weight: bold; }
+body{font-family:Arial;background:linear-gradient(135deg,#667eea,#764ba2);margin:0;padding:15px;color:#333}
+.box{background:white;border-radius:15px;padding:20px;max-width:600px;margin:auto}
+h1{text-align:center}
+.cards{display:flex;gap:10px;text-align:center}
+.card{flex:1;background:#f1f1f1;padding:12px;border-radius:10px}
+.card b{font-size:22px;display:block}
+input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;background:#667eea;color:white;border:none;border-radius:8px;font-size:16px}
+table{width:100%;margin-top:15px;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+.green{color:green;font-weight:bold}
 </style>
 </head>
 <body>
-
 <div class="box">
-<h2>📚 Student Attendance Management</h2>
-<input type="text" id="name" placeholder="Student Name">
-<input type="text" id="roll" placeholder="Roll No">
-<button onclick="addStudent()">Add Student</button>
-
-<table>
-<tr><th>Name</th><th>Roll No</th><th>Status</th><th>Action</th></tr>
-<tbody id="list"></tbody>
-</table>
-
-<h3 id="report"></h3>
-<button onclick="showReport()">Show Report</button>
+<h1>📚 Student Attendance</h1>
+<div class="cards">
+<div class="card"><b id="total">1</b>Total Students</div>
+<div class="card"><b id="present">1</b>Present Today</div>
+<div class="card"><b id="absent">0</b>Absent</div>
+<div class="card"><b id="perc">100%</b>Percentage</div>
 </div>
-
+<h3>Add Student</h3>
+<input id="name" placeholder="Student Name">
+<input id="roll" placeholder="Roll Number">
+<select id="status"><option>Present</option><option>Absent</option></select>
+<button onclick="add()">Add Student</button>
+<input id="search" placeholder="🔍 Search student..." onkeyup="render()">
+<table><thead><tr><th>Name</th><th>Roll</th><th>Status</th></tr></thead><tbody id="list"></tbody></table>
+</div>
 <script>
-let students = [];
-
-function addStudent() {
-    let name = document.getElementById("name").value;
-    let roll = document.getElementById("roll").value;
-    if(name == "" || roll == "") { alert("Name & Roll No kudunga!"); return; }
-    students.push({ name: name, roll: roll, present: 0, total: 0, status: "Not Marked" });
-    document.getElementById("name").value = "";
-    document.getElementById("roll").value = "";
-    display();
+let students = [{name:"Prathibha V P", roll:"26IT092", status:"Present"}];
+function render(){
+  let q = document.getElementById('search').value.toLowerCase();
+  let list = students.filter(s=>s.name.toLowerCase().includes(q));
+  document.getElementById('list').innerHTML = list.map(s=>`<tr><td>${s.name}</td><td>${s.roll}</td><td class="green">${s.status}</td></tr>`).join('');
+  let p = students.filter(s=>s.status=="Present").length;
+  document.getElementById('total').innerText = students.length;
+  document.getElementById('present').innerText = p;
+  document.getElementById('absent').innerText = students.length-p;
+  document.getElementById('perc').innerText = students.length? Math.round(p/students.length*100)+"%" : "0%";
 }
-
-function mark(i, isPresent) {
-    students[i].total++;
-    if(isPresent) students[i].present++;
-    students[i].status = isPresent ? "Present" : "Absent";
-    display();
+function add(){
+  let n=document.getElementById('name').value, r=document.getElementById('roll').value, s=document.getElementById('status').value;
+  if(!n||!r){alert("Name and Roll podu da!");return;}
+  students.push({name:n,roll:r,status:s});
+  document.getElementById('name').value=""; document.getElementById('roll').value="";
+  render();
 }
-
-function display() {
-    let html = "";
-    students.forEach((s, i) => {
-        let per = s.total == 0 ? 0 : Math.round((s.present / s.total) * 100);
-        html += `<tr>
-        <td>${s.name}</td><td>${s.roll}</td>
-        <td class="${s.status == 'Present' ? 'present' : 'absent-text'}">${s.status}</td>
-        <td>
-        <button onclick="mark(${i}, true)">Present</button>
-        <button class="absent" onclick="mark(${i}, false)">Absent</button>
-        <br>Percentage: ${per}%
-        </td></tr>`;
-    });
-    document.getElementById("list").innerHTML = html;
-}
-
-function showReport() {
-    let total = students.length;
-    let presentCount = students.filter(s => s.status == "Present").length;
-    document.getElementById("report").innerText = 
-    `Total Students: ${total} | Present Today: ${presentCount} | Absent: ${total - presentCount}`;
-}
+render();
 </script>
 </body>
 </html>
